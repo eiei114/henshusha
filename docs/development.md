@@ -29,7 +29,7 @@ Generated workspaces may later support upgrades with a command like `henshusha u
 
 ## Dogfood loop
 
-Use Node.js 20 or newer and pnpm 9.15.9 before running this fixture and render procedure.
+Use Node.js 20 or newer and pnpm 9.15.9 before installing dependencies or running this fixture and render procedure. Ensure `ffmpeg` is installed and available on `PATH`; `pnpm dev:fixture` generates the fixture input with FFmpeg.
 
 ```bash
 pnpm build
@@ -45,8 +45,6 @@ ffprobe -hide_banner -show_streams projects/sample-video/renders/output.mp4
 ```
 
 The two `validate` commands are the multi-project fixture check. To run only this check from a clean checkout, use:
-
-Use Node.js 20 or newer and pnpm 9.15.9 before installing dependencies. Ensure `ffmpeg` is installed and available on `PATH`; `pnpm dev:fixture` generates the fixture input with FFmpeg.
 
 ```bash
 pnpm install
