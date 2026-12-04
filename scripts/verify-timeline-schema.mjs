@@ -329,4 +329,203 @@ assert(
   `later video track should be reported as ignored, got:\n${multipleVideoTracksResult.warnings.join("\n")}`
 );
 
+// Negative cases: one per error rule in the "Schema rules" section of docs/timeline-json.md.
+// Each case must fail validation and report an error at the documented path prefix, so dropping a
+// validator check without updating the document fails this gate.
+function mutate(mutator) {
+  const next = structuredClone(starter);
+  mutator(next);
+  return next;
+}
+
+function withTranscript(transcript) {
+  return mutate((doc) => {
+    doc.transcript = transcript;
+  });
+}
+
+function withTracks(tracks) {
+  return mutate((doc) => {
+    doc.timeline.tracks = tracks;
+  });
+}
+
+const videoTrack = {
+  id: "video",
+  type: "video",
+  items: [{ source: "sources/raw/input.mp4", sourceStart: 0, start: 0, end: 2 }]
+};
+const captionTrack = { id: "captions", type: "caption", items: [{ start: 0, end: 2, text: "こんにちは" }] };
+
+const invalidCases = [
+  { name: "root value is not an object", build: () => [], expectPath: "root value" },
+  {
+    name: "version is not 0.1",
+    build: () => mutate((doc) => { doc.version = "0.2"; }),
+    expectPath: "version"
+  },
+  {
+    name: "source is not an object",
+    build: () => mutate((doc) => { doc.source = "sources/raw/input.mp4"; }),
+    expectPath: "source"
+  },
+  {
+    name: "source.path is empty",
+    build: () => mutate((doc) => { doc.source.path = ""; }),
+    expectPath: "source.path"
+  },
+  {
+    name: "source.audio is empty",
+    build: () => mutate((doc) => { doc.source.audio = ""; }),
+    expectPath: "source.audio"
+  },
+  {
+    name: "transcript is not an object",
+    build: () => mutate((doc) => { doc.transcript = "ja"; }),
+    expectPath: "transcript"
+  },
+  {
+    name: "transcript.language is empty",
+    build: () => withTranscript({ language: "", segments: [] }),
+    expectPath: "transcript.language"
+  },
+  {
+    name: "transcript.segments is not an array",
+    build: () => withTranscript({ language: "ja", segments: {} }),
+    expectPath: "transcript.segments"
+  },
+  {
+    name: "transcript segment is not an object",
+    build: () => withTranscript({ language: "ja", segments: ["こんにちは"] }),
+    expectPath: "transcript.segments.0"
+  },
+  {
+    name: "transcript segment end is not greater than start",
+    build: () => withTranscript({ language: "ja", segments: [{ start: 2, end: 2, text: "こんにちは" }] }),
+    expectPath: "transcript.segments.0",
+    expectIncludes: "must have numeric start/end"
+  },
+  {
+    name: "transcript segment text is empty",
+    build: () => withTranscript({ language: "ja", segments: [{ start: 0, end: 2, text: "" }] }),
+    expectPath: "transcript.segments.0.text"
+  },
+  {
+    name: "transcript segment speaker is not a string",
+    build: () => withTranscript({ language: "ja", segments: [{ start: 0, end: 2, text: "こんにちは", speaker: 1 }] }),
+    expectPath: "transcript.segments.0.speaker"
+  },
+  {
+    name: "timeline.tracks is missing",
+    build: () => mutate((doc) => { doc.timeline = { duration: 2 }; }),
+    expectPath: "timeline.tracks"
+  },
+  {
+    name: "timeline.tracks is empty",
+    build: () => withTracks([]),
+    expectPath: "timeline.tracks",
+    expectIncludes: "at least one track"
+  },
+  {
+    name: "timeline.tracks has no video track",
+    build: () => withTracks([captionTrack]),
+    expectPath: "timeline.tracks",
+    expectIncludes: "must include one video track"
+  },
+  {
+    name: "track is not an object",
+    build: () => withTracks([videoTrack, "captions"]),
+    expectPath: "timeline.tracks.1"
+  },
+  {
+    name: "track has no id",
+    build: () => withTracks([{ type: "video", items: videoTrack.items }]),
+    expectPath: "timeline.tracks.0.id"
+  },
+  {
+    name: "track type is not allowed",
+    build: () => withTracks([videoTrack, { id: "audio", type: "audio", items: [] }]),
+    expectPath: "timeline.tracks.1.type"
+  },
+  {
+    name: "track items is not an array",
+    build: () => withTracks([{ id: "video", type: "video" }]),
+    expectPath: "timeline.tracks.0.items"
+  },
+  {
+    name: "item is not an object",
+    build: () => withTracks([{ id: "video", type: "video", items: ["nope"] }]),
+    expectPath: "timeline.tracks.0.items.0"
+  },
+  {
+    name: "caption item end is not greater than start",
+    build: () => withTracks([videoTrack, { id: "captions", type: "caption", items: [{ start: 2, end: 2, text: "こんにちは" }] }]),
+    expectPath: "timeline.tracks.1.items.0",
+    expectIncludes: "must have numeric start/end"
+  },
+  {
+    name: "video item source is empty",
+    build: () => withTracks([{ id: "video", type: "video", items: [{ source: "", sourceStart: 0, start: 0, end: 2 }] }]),
+    expectPath: "timeline.tracks.0.items.0.source"
+  },
+  {
+    name: "video item sourceStart is not a number",
+    build: () => withTracks([{ id: "video", type: "video", items: [{ sourceStart: "0", start: 0, end: 2 }] }]),
+    expectPath: "timeline.tracks.0.items.0.sourceStart"
+  },
+  {
+    name: "caption item has no text",
+    build: () => withTracks([videoTrack, { id: "captions", type: "caption", items: [{ start: 0, end: 2 }] }]),
+    expectPath: "timeline.tracks.1.items.0.text"
+  },
+  {
+    name: "render.variant is missing",
+    build: () => mutate((doc) => { doc.render = { output: "renders/output.mp4" }; }),
+    expectPath: "render.variant"
+  },
+  {
+    name: "render.variant.aspect is not allowed",
+    build: () => mutate((doc) => { doc.render.variant.aspect = "4:3"; }),
+    expectPath: "render.variant.aspect"
+  },
+  {
+    name: "render.variant.resolution is empty",
+    build: () => mutate((doc) => { doc.render.variant.resolution = ""; }),
+    expectPath: "render.variant.resolution"
+  },
+  {
+    name: "render.variant.safeArea is empty",
+    build: () => mutate((doc) => { doc.render.variant.safeArea = ""; }),
+    expectPath: "render.variant.safeArea"
+  },
+  {
+    name: "render.output is empty",
+    build: () => mutate((doc) => { doc.render.output = ""; }),
+    expectPath: "render.output"
+  }
+];
+
+for (const key of ["preset", "accent", "label", "speaker"]) {
+  invalidCases.push({
+    name: `caption item ${key} is not a string`,
+    build: () =>
+      withTracks([videoTrack, { id: "captions", type: "caption", items: [{ start: 0, end: 2, text: "こんにちは", [key]: 42 }] }]),
+    expectPath: `timeline.tracks.1.items.0.${key}`
+  });
+}
+
+for (const testCase of invalidCases) {
+  const result = validateTimeline(testCase.build());
+  assert(!result.ok, `${testCase.name} should fail validation:\n${formatValidationReport(result)}`);
+  const reported = result.errors.find((error) => error.startsWith(testCase.expectPath));
+  assert(
+    reported !== undefined,
+    `${testCase.name} should report an error at ${testCase.expectPath}, got:\n${result.errors.join("\n")}`
+  );
+  assert(
+    testCase.expectIncludes === undefined || reported.includes(testCase.expectIncludes),
+    `${testCase.name} should report "${testCase.expectIncludes}" at ${testCase.expectPath}, got: ${reported}`
+  );
+}
+
 console.log("Timeline schema verification passed.");
