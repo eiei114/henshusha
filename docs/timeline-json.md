@@ -130,6 +130,46 @@ Run `henshusha validate projects/<project-name>` before render. Validation error
 
 Warnings do not block render. They flag timeline shapes the FFmpeg MVP does not preserve yet.
 
+## Schema rules
+
+Every rule below is an error: `henshusha validate` rejects the timeline and reports the listed path. `[i]` and `[j]` stand for the concrete track and item indexes the message prints (for example `timeline.tracks.2.items.0`).
+
+| Error path | Rule |
+| --- | --- |
+| `root value` | The document must be a JSON object. |
+| `version` | Must be exactly `"0.1"`. |
+| `source` | Optional; must be an object when set. |
+| `source.path` | Must be a non-empty project-relative path when `source` is set. |
+| `source.audio` | Must be a non-empty project-relative path when set. |
+| `transcript` | Optional; must be an object when set, so omit the field entirely for manual-only timelines. |
+| `transcript.language` | Must be a non-empty BCP-47 code (for example `"ja"`) when `transcript` is set. |
+| `transcript.segments` | Must be an array when `transcript` is set. |
+| `transcript.segments[i]` | Must be an object with finite numeric `start`/`end` in seconds where `end > start`. |
+| `transcript.segments[i].text` | Must be a non-empty string; rendering reads caption items, not `transcript`. |
+| `transcript.segments[i].speaker` | Must be a non-empty string when set. |
+| `timeline.duration` | Optional; must be a finite number when present. |
+| `timeline.tracks` | Required array that must hold at least one track, including one track whose `type` is `video`. |
+| `timeline.tracks[i]` | Must be an object. |
+| `timeline.tracks[i].id` | Must be a non-empty stable id such as `"video"`, `"titles"`, or `"captions"`. |
+| `timeline.tracks[i].type` | Must be one of `video`, `title`, `caption`. |
+| `timeline.tracks[i].items` | Must be an array; use `[]` for an empty overlay track. |
+| `timeline.tracks[i].items[j]` | Must be an object with finite numeric `start`/`end` in seconds where `end > start`. |
+| `timeline.tracks[i].items[j].source` | `video` items: must be a non-empty project-relative path when set; items without it fall back to `source.path`. |
+| `timeline.tracks[i].items[j].sourceStart` | `video` items: must be a finite number when set. |
+| `timeline.tracks[i].items[j].text` | `title` and `caption` items: required non-empty string. |
+| `timeline.tracks[i].items[j].preset`, `.accent`, `.label`, `.speaker` | `title` and `caption` items: must be non-empty strings when set. |
+| `render.variant` | Required object holding `aspect` and `resolution`. |
+| `render.variant.aspect` | Must be one of `"16:9"`, `"9:16"`, `"1:1"`. |
+| `render.variant.resolution` | Must be a non-empty `WIDTHxHEIGHT` string whose width and height are positive safe integers (for example `"1080x1920"`). |
+| `render.variant.safeArea` | Must be a non-empty string when set. |
+| `render.output` | Must be a non-empty project-relative path when set. |
+
+`render.artDirection` is accepted but not validated.
+
+Everything else the validator reports is a warning, not an error: video gaps, overlaps, zero-length segments, mixed video sources, and a `timeline.duration` that differs from the last video item `end`. A later `video` track with items is also a warning: render uses only the first video track, and the warning names that first video track path and states that the later items are ignored.
+
+`pnpm test:timeline-schema` fails when a rule above stops producing its documented error path.
+
 ## FFmpeg renderer: gaps and overlaps
 
 The first FFmpeg renderer concatenates `video` items in array order:
