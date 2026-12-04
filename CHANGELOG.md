@@ -5,7 +5,6 @@
 - fix: deduplicate repeated runtimes in a persisted install manifest's `selectedAgents` so reruns stay idempotent.
 - perf: avoid redundant metadata lookups while copying scaffold directories.
 - fix: warn when video items reference sources other than the first item's source, and document the single-source FFmpeg render limitation.
-- Add Buy Me a Coffee sponsor button to README and native GitHub funding link via `.github/FUNDING.yml`.
 
 ## [0.5.7] - 2026-10-20
 
@@ -33,3 +32,15 @@
 - Stabilize Timeline JSON validation with actionable JSON-path errors and gap/overlap warnings shared by `@henshusha/timeline` and `henshusha validate`.
 - Align `docs/timeline-json.md` with the starter `main.timeline.json` and document FFmpeg gap/overlap behavior plus future transcript-to-caption mapping.
 - Add `pnpm test:timeline-schema` regression checks for the canonical schema.
+
+## [0.4.9] - 2026-07-04
+
+- Add Buy Me a Coffee sponsor button to README and native GitHub funding link via `.github/FUNDING.yml` (b3c16fe; repo README and funding link only, no packaged file change).
+
+[Unreleased]: https://github.com/eiei114/henshusha/compare/v0.5.7...HEAD
+[0.5.7]: https://github.com/eiei114/henshusha/compare/v0.5.2...v0.5.7
+[0.5.2]: https://github.com/eiei114/henshusha/compare/v0.5.1...v0.5.2
+[0.5.1]: https://github.com/eiei114/henshusha/compare/v0.5.0...v0.5.1
+[0.5.0]: https://github.com/eiei114/henshusha/compare/v0.4.10...v0.5.0
+[0.4.10]: https://github.com/eiei114/henshusha/compare/v0.4.9...v0.4.10
+[0.4.9]: https://github.com/eiei114/henshusha/compare/v0.4.8...v0.4.9
