@@ -416,6 +416,11 @@ const invalidCases = [
     expectPath: "transcript.segments.0.speaker"
   },
   {
+    name: "timeline.duration is not a finite number",
+    build: () => mutate((doc) => { doc.timeline.duration = "4"; }),
+    expectPath: "timeline.duration"
+  },
+  {
     name: "timeline.tracks is missing",
     build: () => mutate((doc) => { doc.timeline = { duration: 2 }; }),
     expectPath: "timeline.tracks"
