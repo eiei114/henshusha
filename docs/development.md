@@ -29,7 +29,7 @@ Generated workspaces may later support upgrades with a command like `henshusha u
 
 ## Dogfood loop
 
-Use Node.js 20 or newer and pnpm 9.15.9 before running this fixture and render procedure. Ensure `ffmpeg` is installed and available on `PATH`; `pnpm dev:fixture` generates the fixture input with FFmpeg.
+Use Node.js 20 or newer and pnpm 9.15.9 before installing dependencies or running this fixture and render procedure. Ensure `ffmpeg` is installed and available on `PATH`; `pnpm dev:fixture` generates the fixture input with FFmpeg.
 
 ```bash
 pnpm build
