@@ -5,46 +5,31 @@
 - fix: deduplicate repeated runtimes in a persisted install manifest's `selectedAgents` so reruns stay idempotent.
 - perf: avoid redundant metadata lookups while copying scaffold directories.
 - fix: warn when video items reference sources other than the first item's source, and document the single-source FFmpeg render limitation.
-- docs: use `henshusha@latest` in the packaged basic starter quickstart.
+- Add Buy Me a Coffee sponsor button to README and native GitHub funding link via `.github/FUNDING.yml`.
 
-## [0.5.6] - 2026-09-27
+## [0.5.7] - 2026-10-20
 
-- chore: periodic patch bump after 7+ days without npm publish
+- docs: use `henshusha@latest` in the packaged basic starter quickstart (DOT-2626, #77).
+- Deduplicate skill source discovery in the scaffolder (DOT-2165, #74).
+- Remaining commits in `v0.5.2..v0.5.7` touch docs, CI and dev tooling only; no packaged file change.
 
-## 0.5.5 - 2026-09-27
+## [0.5.2] - 2026-09-27
 
-- chore: periodic patch bump after 7+ days without npm publish
+- chore: periodic patch bump after 7+ days without npm publish; no packaged file change beyond the version bump.
+- 0.5.3–0.5.6 were bump-only revisions of the private monorepo root version (later reverted) and were never published to npm; npm went straight from 0.5.2 to 0.5.7.
 
-## 0.5.4 - 2026-09-27
-
-- chore: periodic patch bump after 7+ days without npm publish
-
-## 0.5.3 - 2026-09-27
-
-- chore: periodic patch bump after 7+ days without npm publish
-
-## 0.5.2 - 2026-09-27
-
-- chore: periodic patch bump after 7+ days without npm publish
-
-## Unreleased
-
-## 0.5.1 - 2026-07-21
+## [0.5.1] - 2026-07-21
 
 - Publish the missed patch release after reconciling public workspace packages with the managed npm inventory.
 
-## 0.5.0 - 2026-07-08
+## [0.5.0] - 2026-07-08
 
 - Add embedded `henshusha init` release boundary: interactive agent checkbox TUI on TTY, `.henshusha/manifest.json` install records, skill collision reporting with `--force`, and `init --dry-run`.
 - Document standalone vs embedded init modes in CLI help and package README.
 - Extend `pnpm test:henshusha` coverage for init dry-run, manifest writes, and post-init `render --dry-run`.
 
-## 0.4.10 - 2026-07-06
+## [0.4.10] - 2026-07-06
 
 - Stabilize Timeline JSON validation with actionable JSON-path errors and gap/overlap warnings shared by `@henshusha/timeline` and `henshusha validate`.
 - Align `docs/timeline-json.md` with the starter `main.timeline.json` and document FFmpeg gap/overlap behavior plus future transcript-to-caption mapping.
 - Add `pnpm test:timeline-schema` regression checks for the canonical schema.
-
-## Unreleased (prior)
-
-- Add Buy Me a Coffee sponsor button to README and native GitHub funding link via `.github/FUNDING.yml`.
