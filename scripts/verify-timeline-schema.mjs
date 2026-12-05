@@ -168,6 +168,33 @@ assert(
   `single-source timeline should have no warnings, got:\n${singleSourceResult.warnings.join("\n")}`
 );
 
+const audioSourceTimeline = {
+  ...singleSourceTimeline,
+  source: { path: "sources/raw/input.mp4", audio: "sources/raw/voice.wav" }
+};
+const audioSourceResult = validateTimeline(audioSourceTimeline);
+assert(
+  audioSourceResult.ok,
+  `source.audio timeline should stay valid (warning only):\n${formatValidationReport(audioSourceResult)}`
+);
+assert(
+  audioSourceResult.warnings.length === 1,
+  `source.audio timeline should gain exactly one warning, got:\n${audioSourceResult.warnings.join("\n")}`
+);
+const audioWarning = audioSourceResult.warnings[0];
+assert(
+  audioWarning.includes("source.audio"),
+  `source.audio warning should name the exact path, got: ${audioWarning}`
+);
+assert(
+  audioWarning.includes("single input") && audioWarning.includes("video input"),
+  `source.audio warning should state the single-input renderer limitation, got: ${audioWarning}`
+);
+assert(
+  audioWarning.includes("timeline.tracks[<i>].items[0].source") && audioWarning.includes("source.path"),
+  `source.audio warning should name where render takes audio from, got: ${audioWarning}`
+);
+
 function validateWithDuration(duration) {
   return validateTimeline({
     ...singleSourceTimeline,

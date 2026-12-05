@@ -1,6 +1,6 @@
 {
   "name": "henshusha",
-  "version": "0.5.10",
+  "version": "0.5.11",
   "private": false,
   "type": "module",
   "main": "dist/index.js",

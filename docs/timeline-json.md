@@ -166,7 +166,7 @@ Every rule below is an error: `henshusha validate` rejects the timeline and repo
 
 `render.artDirection` is accepted but not validated.
 
-Everything else the validator reports is a warning, not an error: video gaps, overlaps, zero-length segments, mixed video sources, and a `timeline.duration` that differs from the last video item `end`. A later `video` track with items is also a warning: render uses only the first video track, and the warning names that first video track path and states that the later items are ignored.
+Everything else the validator reports is a warning, not an error: video gaps, overlaps, zero-length segments, mixed video sources, a `source.audio` the renderer ignores, and a `timeline.duration` that differs from the last video item `end`. A later `video` track with items is also a warning: render uses only the first video track, and the warning names that first video track path and states that the later items are ignored.
 
 `pnpm test:timeline-schema` fails when a rule above stops producing its documented error path.
 
@@ -216,6 +216,10 @@ Example gap that validates but warns:
 ```
 
 Fix: set the second item `start` to `4`, or insert a video segment that covers `4–6`.
+
+### `source.audio` is ignored
+
+The FFmpeg renderer opens a single input — the first video item's `source` (falling back to `source.path`) — and takes audio only from that video input. `source.audio` is accepted by the schema for future audio-only timelines, but the current renderer never reads it. Validation warns when `source.audio` is set, naming `source.audio` and the single video input, so a separate audio file is not silently discarded. To use different audio today, mux it into the video source file before editing.
 
 ## Special characters in caption text
 

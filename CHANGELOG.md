@@ -6,6 +6,7 @@
 - perf: avoid redundant metadata lookups while copying scaffold directories.
 - fix: warn when video items reference sources other than the first item's source, and document the single-source FFmpeg render limitation.
 - docs: mark `@henshusha/cli` as an internal unpublished stub in the root README, add a CLI surface note to the published package README, and guard both in `pnpm test:examples` (DOT-4704).
+- fix: warn when `source.audio` is set because the single-input FFmpeg renderer takes audio only from the video input, and document the limitation (DOT-4845).
 
 ## [0.5.7] - 2026-10-20
 
