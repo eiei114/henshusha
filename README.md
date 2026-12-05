@@ -94,7 +94,7 @@ source video
 - `@henshusha/components` — reusable caption/layout/motion components.
 - `@henshusha/templates` — starter video templates.
 - `@henshusha/agent-kit` — Claude Code / Codex / Pi skills.
-- `@henshusha/cli` — project-local command surface used by skills.
+- `@henshusha/cli` — internal, unpublished stub (not on npm); the installable commands (`henshusha validate|render|doctor|new-project`) ship from the published `henshusha` package.
 
 ## Development
 

@@ -76,6 +76,30 @@ for (const needle of ["henshusha@latest", "bunx henshusha@latest"]) {
   );
 }
 
+const rootReadme = readFileSync(path.join(repoRoot, "README.md"), "utf8");
+const cliStubEntry = rootReadme
+  .split("\n")
+  .find((line) => line.startsWith("- `@henshusha/cli`"));
+assert(
+  cliStubEntry && /unpublished stub|not published/i.test(cliStubEntry),
+  "README.md package list must keep @henshusha/cli marked as an unpublished stub, not an installable package"
+);
+
+const publishedReadme = readFileSync(
+  path.join(repoRoot, "packages/henshusha/README.md"),
+  "utf8"
+);
+assert(
+  publishedReadme.includes("## CLI surface"),
+  "packages/henshusha/README.md must keep the CLI surface note"
+);
+for (const needle of ["validate", "render", "@henshusha/cli"]) {
+  assert(
+    publishedReadme.includes(needle),
+    `packages/henshusha/README.md must mention ${needle}`
+  );
+}
+
 const distEntry = path.join(repoRoot, "packages/henshusha/dist/index.js");
 for (const projectName of ["sample-video", "short-clip"]) {
   const projectDir = path.join(repoRoot, "examples/basic-workspace/projects", projectName);
