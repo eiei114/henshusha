@@ -106,12 +106,6 @@ npm run new-project -- next-video
 
 `render --dry-run` writes `projects/<project>/jobs/render-plan.json` with resolved paths, overlay timings, and the FFmpeg command without requiring FFmpeg to run.
 
-## CLI surface
-
-Installing `henshusha` gives you one binary, `henshusha`, with these commands: `validate`, `render` (including `render --dry-run`), `remotion-props`, `new-project`, `doctor`, `init`, and the no-command scaffolder (`npx henshusha@latest my-studio`). The generated workspace scripts above call this same binary.
-
-`@henshusha/cli` is an internal, unpublished stub in the source monorepo; it is not part of what you install and provides no commands today.
-
 Generated workspaces also include a Remotion starter under `projects/sample-video/remotion/` plus these scripts:
 
 ```bash
@@ -128,3 +122,9 @@ The first renderer is a manual cut + overlay path: source video clips are concat
 Packaged skills include `henshusha-digest-story`, which guides agents through a quick digest workflow: story beats → edit plan → Timeline JSON → FFmpeg dry-run/render → Remotion props/preview.
 
 `doctor --updates` checks npm for a newer `henshusha` package and prints the update command. A full workspace file upgrade command is planned; current generated workspaces keep user-edited files under normal Git control.
+
+## CLI surface
+
+Installing `henshusha` gives you one binary, `henshusha`, with these commands: `validate`, `render` (including `render --dry-run`), `remotion-props`, `new-project`, `doctor`, `init`, and the no-command scaffolder (`npx henshusha@latest my-studio`). The workspace scripts documented above call this same binary.
+
+`@henshusha/cli` is an internal, unpublished stub in the source monorepo; it is not part of what you install and provides no commands today.
