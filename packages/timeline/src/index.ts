@@ -221,8 +221,14 @@ export function validateTimeline(value: unknown): TimelineValidationResult {
       if (!isString(value.source.path)) {
         errors.push('source.path must be a non-empty project-relative path (e.g. "sources/raw/input.mp4")');
       }
-      if (value.source.audio !== undefined && !isString(value.source.audio)) {
-        errors.push('source.audio must be a non-empty project-relative path when set');
+      if (value.source.audio !== undefined) {
+        if (!isString(value.source.audio)) {
+          errors.push('source.audio must be a non-empty project-relative path when set');
+        } else {
+          warnings.push(
+            "source.audio is accepted but has no effect yet — the current FFmpeg renderer opens a single input and takes audio only from the video input (timeline.tracks[<i>].items[0].source or source.path)"
+          );
+        }
       }
     }
   }
