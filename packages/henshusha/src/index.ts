@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { realpathSync } from "node:fs";
-import { access, cp, mkdir, readdir, readFile, stat, writeFile } from "node:fs/promises";
+import { access, cp, mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { spawn } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -922,6 +922,9 @@ async function newProject(argv: string[]): Promise<void> {
     path.resolve(process.cwd(), "packages/henshusha/templates/basic/projects/sample-video")
   ]);
   await copyDirectoryContents(sampleSource, targetDir);
+  // The template props fixture names projects/sample-video; regenerate it with
+  // `henshusha remotion-props` instead of shipping another project's paths.
+  await rm(path.join(targetDir, "remotion", "timeline-props.json"), { force: true });
   console.log(`Created Henshusha video project at ${targetDir}`);
 }
 
