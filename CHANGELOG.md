@@ -8,6 +8,7 @@
 - docs: mark `@henshusha/cli` as an internal unpublished stub in the root README, add a CLI surface note to the published package README, and guard both in `pnpm test:examples` (DOT-4704).
 - fix: warn when `source.audio` is set because the single-input FFmpeg renderer takes audio only from the video input, and document the limitation (DOT-4845).
 - fix: `henshusha new-project` no longer copies the sample template's `remotion/timeline-props.json`, so a new project never ships props naming `projects/sample-video`; `henshusha remotion-props` regenerates them with the real paths (DOT-4846).
+- fix: report `No timeline found under <project>/timelines` instead of a raw `ENOENT` when a project has no `timelines/` directory (DOT-5077).
 
 ## [0.5.7] - 2026-10-20
 
