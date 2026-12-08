@@ -510,7 +510,14 @@ async function findTimelinePath(projectRoot: string, explicit?: string): Promise
     if (await exists(candidate)) return candidate;
   }
   const timelinesDir = path.join(projectRoot, "timelines");
-  const entries = (await exists(timelinesDir)) ? await readdir(timelinesDir) : [];
+  let entries: string[];
+  try {
+    entries = await readdir(timelinesDir);
+  } catch (error) {
+    // A missing timelines directory is a user-facing "no timeline" case, not a filesystem fault.
+    if ((error as { code?: string }).code !== "ENOENT") throw error;
+    entries = [];
+  }
   const first = entries.sort().find((entry) => entry.endsWith(".timeline.json"));
   if (!first) throw new Error(`No timeline found under ${timelinesDir}`);
   return path.join(timelinesDir, first);
