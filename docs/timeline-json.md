@@ -189,7 +189,7 @@ This is the rule the project will follow when the schema changes. It is not a pr
 ### Where the rule lives
 
 - Implementation: `validateTimeline` in [`packages/timeline/src/index.ts`](../packages/timeline/src/index.ts) holds the exact `"0.1"` comparison and the error text quoted above.
-- `pnpm test:timeline-schema` pins every documented error path in the "Schema rules" table, including `version`, so this document cannot drift from the validator silently.
+- `pnpm test:timeline-schema` fails when any rule in the "Schema rules" table above, `version` included, stops reporting its documented error path, so a renamed or removed rule breaks the gate instead of drifting silently. It asserts the error path only, not the full message text, so reword the quotation above in the same change that rewords the validator.
 
 ## FFmpeg renderer: gaps and overlaps
 
