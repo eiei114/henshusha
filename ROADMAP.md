@@ -142,7 +142,7 @@ These seeds were promoted and merged; kept here for audit trail.
 | S5 | Add `henshusha doctor:updates` smoke test | DOT-1676 |
 | S6 | Document Remotion integration boundary | DOT-1758 |
 | S10 | Document monorepo version policy | DOT-1443 |
-| S11 | Document Timeline JSON schema migration path | DOT-4847 |
+| S11 | Document Timeline JSON schema migration path | DOT-4847 / PR #99 |
 
 ---
 
