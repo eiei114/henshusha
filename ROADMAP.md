@@ -106,8 +106,9 @@ small, independently-shippable changes.
 
 - **Version drift.** Root `package.json` is `0.0.1` (private) while the published
   `henshusha` is `0.5.1`; the policy is documented in `docs/contributing.md`.
-- **Timeline schema versioning.** `version: "0.1"` has no documented upgrade/migration
-  path for future breaking changes.
+- **Timeline schema versioning.** The upgrade/migration policy is documented in
+  `docs/timeline-json.md` (S11); no migration tooling exists beyond the strict
+  `version: "0.1"` check.
 - **Test surface.** Init flows and timeline validation are covered; `doctor:updates`
   and render-plan determinism have little dedicated coverage.
 - **Single-project examples.** Fixture and starter only demonstrate one
@@ -117,7 +118,7 @@ small, independently-shippable changes.
 
 ## Areas needing improvement
 
-- **Docs:** Timeline JSON schema migration path (S11); multi-project examples (S7).
+- **Docs:** multi-project examples (S7).
 - **Tests:** cross-platform smoke for `doctor:updates` in the smoke-matrix workflow.
 - **Examples:** a non-9:16 variant and a multi-project workspace example beyond
   `projects/sample-video`.
@@ -141,6 +142,7 @@ These seeds were promoted and merged; kept here for audit trail.
 | S5 | Add `henshusha doctor:updates` smoke test | DOT-1676 |
 | S6 | Document Remotion integration boundary | DOT-1758 |
 | S10 | Document monorepo version policy | DOT-1443 |
+| S11 | Document Timeline JSON schema migration path | DOT-4847 / PR #99 |
 
 ---
 
@@ -163,20 +165,6 @@ for workspaces with multiple videos or different aspect ratios.
 - `validate` succeeds on each from the workspace root.
 
 **Effort.** ~60–90 min.
-
-### S11 — Document Timeline JSON schema migration path
-
-**Why.** `version: "0.1"` has no upgrade story; future breaking changes would
-strand existing workspaces.
-
-**Scope.** Add a short section to `docs/timeline-json.md` describing how future
-schema versions will be introduced, validated, and migrated.
-
-**Acceptance.**
-- One section covers version field semantics and a placeholder migration policy.
-- Cross-links the validator in `@henshusha/timeline`.
-
-**Effort.** ~30–45 min.
 
 ### S12 — Cross-platform embedded-init smoke note
 

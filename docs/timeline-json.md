@@ -170,6 +170,27 @@ Everything else the validator reports is a warning, not an error: video gaps, ov
 
 `pnpm test:timeline-schema` fails when a rule above stops producing its documented error path.
 
+## Version field and migration policy
+
+### What `version` means today
+
+- The only accepted value is the string `"0.1"`. The validator compares it by exact string equality, so the JSON number `0.1`, `"0.10"`, or `"0.2"` are all rejected.
+- It is a string because it is a schema label, not a quantity: exact labels keep `"0.1"` distinct from a future `"0.10"` and avoid JSON number coercion.
+- A mismatch is a hard error, not a warning. `henshusha validate` rejects the file with `version must be "0.1" — set "version": "0.1" at the top level`, and render refuses to run. Unlike gaps and overlaps (warnings that never block render), there is no "accept with a warning" path for an unknown version. Opening a workspace authored against a newer schema (for example `"0.2"`) with an older CLI therefore fails loudly instead of silently misreading the file.
+
+### Migration policy
+
+This is the rule the project will follow when the schema changes. It is not a promise of a feature: no migration command exists today, and the validator does not accept two versions.
+
+1. A new `version` value is introduced only together with a validator that still explains the old shape: the accepted versions and their rules are documented in this file in the same change that ships them.
+2. Every new version ships with a documented `henshusha` migration step describing how to upgrade an existing `*.timeline.json`, or an explicit statement that existing files remain valid unchanged.
+3. A version the CLI does not accept is rejected with an actionable message naming the file and the version it wants — never coerced, downgraded, or silently rewritten. Today that rejection is the `version` error above, which names the expected `"0.1"`; the file-naming requirement applies to every rejection once more than one version exists.
+
+### Where the rule lives
+
+- Implementation: `validateTimeline` in [`packages/timeline/src/index.ts`](../packages/timeline/src/index.ts) holds the exact `"0.1"` comparison and the error text quoted above.
+- `pnpm test:timeline-schema` fails when any rule in the "Schema rules" table above, `version` included, stops reporting its documented error path, so a renamed or removed rule breaks the gate instead of drifting silently. It asserts the error path only, not the full message text, so reword the quotation above in the same change that rewords the validator.
+
 ## FFmpeg renderer: gaps and overlaps
 
 The first FFmpeg renderer concatenates `video` items in array order:
