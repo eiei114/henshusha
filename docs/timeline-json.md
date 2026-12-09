@@ -130,6 +130,21 @@ Run `henshusha validate projects/<project-name>` before render. Validation error
 
 Warnings do not block render. They flag timeline shapes the FFmpeg MVP does not preserve yet.
 
+### Malformed JSON
+
+A timeline file that is not parseable JSON fails before schema validation with:
+
+```
+Invalid JSON in <timeline path> at <position>: <Node JSON.parse message>
+```
+
+- The path is project-relative when the timeline lives inside the project root, so CI logs stay portable; a timeline outside the root is named by its absolute path. A non-default file passed via `--timeline` is named by that path.
+- `at <position>` repeats Node's character offset when Node's message reports one (Node omits the position for some syntax errors, showing a snippet instead); the original Node message is kept verbatim after the colon.
+- `validate`, `render` and `remotion-props` all print this same message and exit 1.
+- A file that parses but fails the schema rules below keeps the existing `Invalid Henshusha timeline:` output followed by the formatted validation report.
+
+`pnpm test:timeline-schema` gates this error shape with a malformed-JSON fixture.
+
 ## Schema rules
 
 Every rule below is an error: `henshusha validate` rejects the timeline and reports the listed path. `[i]` and `[j]` stand for the concrete track and item indexes the message prints (for example `timeline.tracks.2.items.0`).

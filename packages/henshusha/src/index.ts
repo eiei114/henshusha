@@ -468,8 +468,23 @@ async function initializeGitRepository(projectRoot: string): Promise<{ ok: boole
 
 function isNumber(value: unknown): value is number { return typeof value === "number" && Number.isFinite(value); }
 
-async function readTimeline(timelinePath: string): Promise<Timeline> {
-  const parsed = JSON.parse(await readFile(timelinePath, "utf8")) as unknown;
+async function parseTimelineJson(projectRoot: string, timelinePath: string): Promise<unknown> {
+  const raw = await readFile(timelinePath, "utf8");
+  try {
+    return JSON.parse(raw) as unknown;
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    const relativePath = path.relative(projectRoot, timelinePath);
+    // Keep CI logs portable: name the project-relative path when the timeline is inside the project root.
+    const displayPath = relativePath.startsWith("..") || path.isAbsolute(relativePath) ? timelinePath : relativePath;
+    // Node reports "at position N" only for some syntax errors; keep its number when present.
+    const position = /at position (\d+)/.exec(message)?.[1];
+    throw new Error(`Invalid JSON in ${displayPath}${position === undefined ? "" : ` at ${position}`}: ${message}`);
+  }
+}
+
+async function readTimeline(projectRoot: string, timelinePath: string): Promise<Timeline> {
+  const parsed = await parseTimelineJson(projectRoot, timelinePath);
   const result = validateTimeline(parsed);
   if (!result.ok) throw new Error(`Invalid Henshusha timeline:\n${formatValidationReport(result)}`);
   return parsed as Timeline;
@@ -753,7 +768,7 @@ async function doctor(argv: string[] = []): Promise<void> {
 async function validateProject(argv: string[]): Promise<void> {
   const projectRoot = path.resolve(process.cwd(), firstPositional(argv, "projects/sample-video"));
   const timelinePath = await findTimelinePath(projectRoot, parseOption(argv, "--timeline"));
-  const result = validateTimeline(JSON.parse(await readFile(timelinePath, "utf8")) as unknown);
+  const result = validateTimeline(await parseTimelineJson(projectRoot, timelinePath));
   if (!result.ok) throw new Error(`Invalid Henshusha timeline:\n${formatValidationReport(result)}`);
   console.log(`Valid timeline: ${path.relative(process.cwd(), timelinePath)}`);
   for (const warning of result.warnings) console.warn(`Warning: ${warning}`);
@@ -891,7 +906,7 @@ async function writeRemotionProps(projectRoot: string, timelinePath: string, tim
 async function renderProject(argv: string[]): Promise<void> {
   const projectRoot = path.resolve(process.cwd(), firstPositional(argv, "projects/sample-video"));
   const timelinePath = await findTimelinePath(projectRoot, parseOption(argv, "--timeline"));
-  const timeline = await readTimeline(timelinePath);
+  const timeline = await readTimeline(projectRoot, timelinePath);
   const validation = validateTimeline(timeline);
   for (const warning of validation.warnings) console.warn(`Warning: ${warning}`);
   const output = outputPath(projectRoot, timeline, parseOption(argv, "--output"));
@@ -912,7 +927,7 @@ async function renderProject(argv: string[]): Promise<void> {
 async function remotionPropsProject(argv: string[]): Promise<void> {
   const projectRoot = path.resolve(process.cwd(), firstPositional(argv, "projects/sample-video"));
   const timelinePath = await findTimelinePath(projectRoot, parseOption(argv, "--timeline"));
-  const timeline = await readTimeline(timelinePath);
+  const timeline = await readTimeline(projectRoot, timelinePath);
   const fpsValue = parseOption(argv, "--fps");
   const fps = fpsValue ? Number(fpsValue) : 30;
   if (!Number.isFinite(fps) || fps <= 0) throw new Error("--fps must be a positive number");
