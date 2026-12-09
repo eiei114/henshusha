@@ -1,5 +1,7 @@
 #!/usr/bin/env node
-import { readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { formatValidationReport, validateTimeline } from "../packages/timeline/dist/index.js";
@@ -558,6 +560,67 @@ for (const testCase of invalidCases) {
     testCase.expectIncludes === undefined || reported.includes(testCase.expectIncludes),
     `${testCase.name} should report "${testCase.expectIncludes}" at ${testCase.expectPath}, got: ${reported}`
   );
+}
+
+// Malformed JSON: every timeline consumer must name the project-relative file and Node's
+// position, while a parseable but schema-invalid timeline keeps the validation report.
+// Documented in the "Validation" section of docs/timeline-json.md.
+const cliPath = path.join(repoRoot, "packages", "henshusha", "dist", "index.js");
+const malformedProjectDir = mkdtempSync(path.join(realpathSync(tmpdir()), "henshusha-malformed-timeline-"));
+try {
+  const timelinesDir = path.join(malformedProjectDir, "timelines");
+  mkdirSync(timelinesDir);
+  const starterText = readFileSync(starterTimelinePath, "utf8");
+  // Trailing comma before the final brace: a syntax error deep inside a long document, so
+  // Node reports "at position N" instead of a short snippet.
+  const malformedText = starterText.replace(/}\s*$/, ",}\n");
+  let nodeMessage;
+  try {
+    JSON.parse(malformedText);
+  } catch (error) {
+    nodeMessage = error.message;
+  }
+  const position = /at position (\d+)/.exec(nodeMessage ?? "")?.[1];
+  assert(position !== undefined, `malformed fixture should produce a Node position, got: ${nodeMessage}`);
+
+  const relativeTimeline = path.join("timelines", "broken.timeline.json");
+  writeFileSync(path.join(malformedProjectDir, relativeTimeline), malformedText);
+  const expectedMessage = `Invalid JSON in ${relativeTimeline} at ${position}: ${nodeMessage}`;
+
+  function runCli(args) {
+    const result = spawnSync(process.execPath, [cliPath, ...args], {
+      cwd: malformedProjectDir,
+      encoding: "utf8",
+      timeout: 60_000
+    });
+    assert(!result.error, String(result.error));
+    return result;
+  }
+
+  for (const command of ["validate", "render", "remotion-props"]) {
+    for (const args of [[command, "."], [command, ".", "--timeline", relativeTimeline]]) {
+      const result = runCli(args);
+      assert(result.status === 1, `${args.join(" ")} should exit 1, got ${result.status}:\n${result.stderr}`);
+      assert(
+        result.stderr.trim() === expectedMessage,
+        `${args.join(" ")} should name the file and position, got:\n${result.stderr.trim()}`
+      );
+    }
+  }
+
+  const invalidButParseable = structuredClone(starter);
+  invalidButParseable.version = "0.2";
+  writeFileSync(path.join(malformedProjectDir, relativeTimeline), `${JSON.stringify(invalidButParseable, null, 2)}\n`);
+  const invalidResult = validateTimeline(invalidButParseable);
+  assert(!invalidResult.ok, "version 0.2 fixture should fail schema validation");
+  const reportRun = runCli(["validate", ".", "--timeline", relativeTimeline]);
+  assert(reportRun.status === 1, `schema-invalid timeline should exit 1, got ${reportRun.status}`);
+  assert(
+    reportRun.stderr.trim() === `Invalid Henshusha timeline:\n${formatValidationReport(invalidResult)}`,
+    `schema-invalid but parseable timeline should keep the validation report, got:\n${reportRun.stderr.trim()}`
+  );
+} finally {
+  rmSync(malformedProjectDir, { recursive: true, force: true });
 }
 
 console.log("Timeline schema verification passed.");
