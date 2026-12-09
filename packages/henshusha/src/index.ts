@@ -518,24 +518,35 @@ function firstPositional(argv: string[], fallback: string): string {
   return fallback;
 }
 
-async function findTimelinePath(projectRoot: string, explicit?: string): Promise<string> {
-  if (explicit) return path.isAbsolute(explicit) ? explicit : path.resolve(projectRoot, explicit);
-  for (const name of ["main.timeline.json", "sample.timeline.json"]) {
-    const candidate = path.join(projectRoot, "timelines", name);
-    if (await exists(candidate)) return candidate;
-  }
-  const timelinesDir = path.join(projectRoot, "timelines");
+// Discovery precedence for projects that do not pass --timeline.
+const timelinePrecedence = ["main.timeline.json", "sample.timeline.json"];
+
+async function listTimelines(projectRoot: string): Promise<string[]> {
   let entries: string[];
   try {
-    entries = await readdir(timelinesDir);
+    entries = await readdir(path.join(projectRoot, "timelines"));
   } catch (error) {
     // A missing timelines directory is a user-facing "no timeline" case, not a filesystem fault.
     if ((error as { code?: string }).code !== "ENOENT") throw error;
     entries = [];
   }
-  const first = entries.sort().find((entry) => entry.endsWith(".timeline.json"));
-  if (!first) throw new Error(`No timeline found under ${timelinesDir}`);
-  return path.join(timelinesDir, first);
+  return entries.filter((entry) => entry.endsWith(".timeline.json")).sort();
+}
+
+async function findTimelinePath(projectRoot: string, explicit?: string): Promise<string> {
+  if (explicit) return path.isAbsolute(explicit) ? explicit : path.resolve(projectRoot, explicit);
+  const timelinesDir = path.join(projectRoot, "timelines");
+  const names = await listTimelines(projectRoot);
+  const chosen = timelinePrecedence.find((name) => names.includes(name)) ?? names[0];
+  if (!chosen) throw new Error(`No timeline found under ${timelinesDir}`);
+  const others = names.filter((name) => name !== chosen);
+  // Silent discovery hides sibling timelines, so name the pick before any work starts;
+  // --timeline is the explicit answer and must never warn.
+  if (others.length > 0) {
+    const relative = (name: string) => path.relative(process.cwd(), path.join(timelinesDir, name));
+    console.warn(`Warning: multiple timelines found; using ${relative(chosen)} (others: ${others.map(relative).join(", ")})`);
+  }
+  return path.join(timelinesDir, chosen);
 }
 
 function projectPath(projectRoot: string, relativePath: string): string {
