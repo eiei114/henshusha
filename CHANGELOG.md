@@ -10,6 +10,7 @@
 - fix: `henshusha new-project` no longer copies the sample template's `remotion/timeline-props.json`, so a new project never ships props naming `projects/sample-video`; `henshusha remotion-props` regenerates them with the real paths (DOT-4846).
 - fix: report `No timeline found under <project>/timelines` instead of a raw `ENOENT` when a project has no `timelines/` directory (DOT-5077).
 - fix: `validate`, `render` and `remotion-props` report `Invalid JSON in <project-relative timeline path> at <position>: <Node message>` for a malformed timeline instead of a bare `JSON.parse` error, and the shape is gated by `pnpm test:timeline-schema` (DOT-5078).
+- fix: warn on stderr with `Warning: multiple timelines found; using <chosen> (others: <comma list>)` when a project holds several timelines and no `--timeline` was passed, so the silently discovered file is visible; the pick, exit code and stdout are unchanged (DOT-5079).
 
 ## [0.5.7] - 2026-10-20
 

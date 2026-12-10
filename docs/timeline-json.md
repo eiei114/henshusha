@@ -130,6 +130,20 @@ Run `henshusha validate projects/<project-name>` before render. Validation error
 
 Warnings do not block render. They flag timeline shapes the FFmpeg MVP does not preserve yet.
 
+### Timeline selection
+
+Without `--timeline`, `validate`, `render` and `remotion-props` pick `timelines/main.timeline.json`, then `timelines/sample.timeline.json`, then the alphabetically first `timelines/*.timeline.json`. When the directory holds more than one `*.timeline.json`, the command prints one advisory to stderr before it does any work:
+
+```
+Warning: multiple timelines found; using <chosen timeline path> (others: <comma-separated timeline paths>)
+```
+
+- The chosen file, the exit code and stdout stay exactly as they were; the line only names the timeline that ran.
+- Passing `--timeline <path>` is the explicit answer and never warns. A project with exactly one timeline stays silent too.
+- The advisory goes to stderr only, so it never reaches stdout or a JSON artifact such as `jobs/render-plan.json` or `remotion/timeline-props.json`.
+
+`pnpm test:henshusha` gates the warning and its suppression in `scripts/verify-timeline-selection.mjs`.
+
 ### Malformed JSON
 
 A timeline file that is not parseable JSON fails before schema validation with:
