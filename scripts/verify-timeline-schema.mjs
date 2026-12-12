@@ -623,4 +623,74 @@ try {
   rmSync(malformedProjectDir, { recursive: true, force: true });
 }
 
+// CLI warning contract: a 1-second gap and a 1-second overlap between adjacent video items
+// must print the exact warning wording on stderr and still exit 0 (warning, not error),
+// while a contiguous timeline prints no warning at all.
+const warningProjectDir = mkdtempSync(path.join(realpathSync(tmpdir()), "henshusha-gap-overlap-"));
+try {
+  const timelinesDir = path.join(warningProjectDir, "timelines");
+  mkdirSync(timelinesDir);
+  const relativeTimeline = path.join("timelines", "main.timeline.json");
+  const cliPath = path.join(repoRoot, "packages", "henshusha", "dist", "index.js");
+
+  const oneSecondGapTimeline = structuredClone(gapTimeline);
+  oneSecondGapTimeline.timeline.tracks[0].items[1] = { start: 5, end: 10, sourceStart: 5 };
+
+  const warningCases = [
+    {
+      name: "1-second gap",
+      timeline: oneSecondGapTimeline,
+      expectedWarning:
+        "timeline.tracks.0.items.1: gap from 4s to 5s — FFmpeg concat ignores gaps; set start to 4 or insert a video segment"
+    },
+    {
+      name: "1-second overlap",
+      timeline: overlapTimeline,
+      expectedWarning:
+        "timeline.tracks.0.items.1: overlap with previous item ending at 5s — FFmpeg concat plays segments back-to-back; trim start/end so items are contiguous"
+    }
+  ];
+
+  for (const testCase of warningCases) {
+    writeFileSync(path.join(warningProjectDir, relativeTimeline), `${JSON.stringify(testCase.timeline, null, 2)}\n`);
+    const result = spawnSync(process.execPath, [cliPath, "validate", "."], {
+      cwd: warningProjectDir,
+      encoding: "utf8",
+      timeout: 60_000
+    });
+    assert(!result.error, String(result.error));
+    assert(
+      result.status === 0,
+      `${testCase.name} should exit 0 (warning, not error), got ${result.status}:\n${result.stderr}`
+    );
+    assert(
+      result.stdout.trim() === `Valid timeline: ${relativeTimeline}`,
+      `${testCase.name} should report a valid timeline, got:\n${result.stdout}`
+    );
+    assert(
+      result.stderr.trim() === `Warning: ${testCase.expectedWarning}`,
+      `${testCase.name} should print exactly the pinned warning, got:\n${result.stderr}`
+    );
+  }
+
+  writeFileSync(path.join(warningProjectDir, relativeTimeline), `${JSON.stringify(singleSourceTimeline, null, 2)}\n`);
+  const cleanRun = spawnSync(process.execPath, [cliPath, "validate", "."], {
+    cwd: warningProjectDir,
+    encoding: "utf8",
+    timeout: 60_000
+  });
+  assert(!cleanRun.error, String(cleanRun.error));
+  assert(cleanRun.status === 0, `clean timeline should exit 0, got ${cleanRun.status}:\n${cleanRun.stderr}`);
+  assert(
+    cleanRun.stdout.trim() === `Valid timeline: ${relativeTimeline}`,
+    `clean timeline should report a valid timeline, got:\n${cleanRun.stdout}`
+  );
+  assert(
+    cleanRun.stderr.trim() === "",
+    `clean timeline should print no gap/overlap warning, got:\n${cleanRun.stderr}`
+  );
+} finally {
+  rmSync(warningProjectDir, { recursive: true, force: true });
+}
+
 console.log("Timeline schema verification passed.");
