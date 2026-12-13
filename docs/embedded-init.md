@@ -21,7 +21,7 @@ What `init` never changes:
 
 - No Git write of any kind: no commit, stage, branch, tag or remote, and no `git init` or nested `.git/`. The only Git command it runs is `git rev-parse --show-toplevel`.
 - No overwrite of a file the template also ships, even with `--force`: your existing `README.md`, `tsconfig.json` or `.gitattributes` stays as-is.
-- No deletion of skills for runtimes you did not select, and no edit outside the managed script keys and the managed `.gitignore` block.
+- No deletion of skills for runtimes you did not select, and no modification of an existing file beyond the managed script keys, the `henshusha` devDependency and the managed `.gitignore` block.
 
 `--dry-run` and `--force`:
 
