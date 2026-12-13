@@ -87,7 +87,7 @@ Both commands must exit with status 0 and print the corresponding `Valid timelin
 
 See [`render-verification.md`](render-verification.md) for the full FFmpeg smoke-test workflow.
 
-Embedded init manual QA (checkbox TUI, manifest rerun): [`embedded-init-qa.md`](embedded-init-qa.md).
+Embedded init release boundary (what `init` changes, what it never changes, `--dry-run` / `--force`): [`embedded-init.md`](embedded-init.md). Manual QA (checkbox TUI, manifest rerun): [`embedded-init-qa.md`](embedded-init-qa.md).
 
 ## Bun support
 
